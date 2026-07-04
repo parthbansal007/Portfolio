@@ -1,0 +1,513 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-background-rgb: 24 24 27;
+    --color-surface-rgb: 39 39 42;
+    --color-primary-rgb: 159 18 57;
+    --color-accent-rgb: 225 29 72;
+    --color-white-rgb: 250 250 250;
+    --color-black-rgb: 9 9 11;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: rgb(var(--color-background-rgb));
+  }
+  
+  body {
+    @apply bg-background text-white antialiased overflow-x-hidden;
+    margin: 0;
+    background-color: rgb(var(--color-background-rgb));
+  }
+
+  /* Allow pointer events to pass through main to reach Spline background */
+  main {
+    pointer-events: none;
+  }
+
+  /* Restore pointer events for interactive elements */
+  main a,
+  main button,
+  main input,
+  main textarea,
+  main .interactive {
+    pointer-events: auto;
+  }
+}
+
+@layer utilities {
+  .global-flares {
+    @apply fixed inset-0 pointer-events-none z-[5];
+    background-image: 
+      radial-gradient(ellipse 70% 90% at -10% 50%, rgba(225, 29, 72, 0.28) 0%, rgba(159, 18, 57, 0.12) 45%, transparent 80%),
+      radial-gradient(ellipse 70% 90% at 110% 50%, rgba(225, 29, 72, 0.28) 0%, rgba(159, 18, 57, 0.12) 45%, transparent 80%);
+  }
+  .glass {
+    @apply bg-surface/40 border border-white/10;
+  }
+  
+  .glass-card {
+    @apply bg-surface/60 border border-white/5 rounded-2xl shadow-2xl;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-primary;
+  }
+
+  /* Text Masking Effect for Hero */
+  .hero-text-layer {
+    @apply absolute inset-0 flex items-center justify-center font-display font-black uppercase text-center leading-none tracking-tighter;
+    font-size: clamp(80px, 15vw, 300px);
+  }
+
+  .hero-text-bg {
+    @apply text-white/5;
+    z-index: 0;
+  }
+
+  .hero-text-fg {
+    @apply text-white/80;
+    mix-blend-mode: overlay;
+    z-index: 20;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-surface rounded-full border border-white/10;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary/50;
+  }
+
+}
+
+/* ──────────────────────────────────────────────────────────
+   SPLINE 3D BACKGROUND — Fixed, covers entire viewport
+   Sits behind ALL content as a living background
+   ────────────────────────────────────────────────────────── */
+
+.spline-bg-fixed {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.spline-bg-stage {
+  position: absolute;
+  inset: -5%;
+  pointer-events: auto;
+}
+
+.spline-bg-stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0;
+  filter: saturate(0.8) contrast(1.05) brightness(0.9);
+  transition: opacity 2s ease;
+  pointer-events: auto !important;
+  cursor: default;
+}
+
+.spline-bg-stage.is-loaded canvas {
+  opacity: 1;
+}
+
+/* Hide Spline watermark */
+.spline-bg-stage > a,
+.spline-bg-stage [class*='watermark'],
+.spline-bg-stage [id*='watermark'] {
+  display: none !important;
+}
+
+/* Vignette overlay to darken edges and blend with content - reduced opacity for brighter look */
+.spline-bg-vignette {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    radial-gradient(circle at center, transparent 30%, rgb(var(--color-background-rgb) / 0.3) 70%, rgb(var(--color-background-rgb) / 0.6) 100%),
+    linear-gradient(180deg, rgb(var(--color-background-rgb) / 0.1) 0%, transparent 15%, transparent 85%, rgb(var(--color-background-rgb) / 0.2) 100%);
+  pointer-events: none;
+}
+
+/* Small loader spinner while Spline loads */
+.spline-bg-loader {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-content: center;
+}
+
+.spline-bg-loader span {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-top-color: rgba(220, 20, 60, 0.5);
+  border-radius: 50%;
+  animation: spin 1.1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   HERO EDITORIAL — Reference 2 style
+   Solid bold text like the "Frame" reference image
+   ────────────────────────────────────────────────────────── */
+
+.hero-editorial {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  max-height: 100svh;
+  overflow: hidden;
+  /* Removed solid background to allow Spline to show seamlessly */
+}
+
+/* Removed dark gradient at the bottom to fix the harsh horizontal line transition */
+
+.hero-grain {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  opacity: 0.055;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+}
+
+.hero-particles {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-particles span {
+  position: absolute;
+  left: var(--particle-left);
+  top: var(--particle-top);
+  width: var(--particle-size);
+  height: var(--particle-size);
+  border-radius: 50%;
+  background: rgba(220, 20, 60, 0.72);
+  box-shadow: 0 0 12px rgba(220, 20, 60, 0.48);
+  opacity: 0;
+  animation: hero-particle var(--particle-duration) var(--particle-delay) linear infinite;
+}
+
+@keyframes hero-particle {
+  0% { opacity: 0; transform: translate3d(0, 10vh, 0); }
+  18% { opacity: 0.46; }
+  70% { opacity: 0.14; }
+  100% { opacity: 0; transform: translate3d(3vw, -19vh, 0); }
+}
+
+.hero-ambient-glow {
+  position: absolute;
+  z-index: 1;
+  width: min(50rem, 70vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(220, 20, 60, 0.10);
+  filter: blur(125px);
+  pointer-events: none;
+}
+
+.hero-kicker {
+  position: absolute;
+  z-index: 10;
+  top: 17%;
+  right: clamp(1.5rem, 5vw, 6rem);
+  left: clamp(1.5rem, 5vw, 6rem);
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* ── Text layers — SOLID BOLD STYLE matching reference ── */
+
+.hero-type-behind {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-type-behind {
+  z-index: 2;
+}
+
+
+
+.editorial-title {
+  width: 100%;
+  margin-top: -2vh;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(6.4rem, 18.5vw, 20rem);
+  font-weight: 900;
+  line-height: 0.72;
+  letter-spacing: -0.095em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* TEXT — Red gradient glow. Visible across full width with a glowing crimson effect. */
+.editorial-word {
+  display: block;
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    rgba(220, 20, 60, 0.7),
+    rgba(255, 50, 70, 0.95),
+    rgba(255, 0, 40, 1),
+    rgba(255, 50, 70, 0.95),
+    rgba(220, 20, 60, 0.7)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(220, 20, 60, 0.5));
+}
+
+.editorial-word-parth {
+  transform: translateX(-5.5vw);
+}
+
+.editorial-word-bansal {
+  transform: translateX(3.2vw);
+}
+
+
+
+/* ── Portrait ── */
+
+.hero-portrait-stage {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.hero-portrait-scroll {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-portrait-aura {
+  position: absolute;
+  z-index: -1;
+  left: 52%;
+  bottom: 6%;
+  width: min(34rem, 48vw);
+  height: 68%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+  radial-gradient(
+      circle,
+      rgba(255,40,70,0.55) 0%,
+      rgba(255,40,70,0.15) 40%,
+      transparent 75%
+    );
+  filter: blur(90px);
+}
+
+/* Mask centered on the face — ensures the face is clearly visible */
+.hero-portrait-mask {
+  position: absolute;
+  inset: 0% -6% -1%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  -webkit-mask-image: radial-gradient(
+    ellipse 48% 72% at 52% 46%,
+    #000 0%,
+    #000 55%,
+    rgba(0, 0, 0, 0.82) 68%,
+    rgba(0, 0, 0, 0.2) 86%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 48% 72% at 52% 46%,
+    #000 0%,
+    #000 55%,
+    rgba(0, 0, 0, 0.82) 68%,
+    rgba(0, 0, 0, 0.2) 86%,
+    transparent 100%
+  );
+}
+
+.hero-portrait-image {
+  width: min(52rem, 88vw);
+  max-width: none;
+  height: auto;
+  object-fit: contain;
+  object-position: center top;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 70%,
+    rgba(0, 0, 0, 0.82) 80%,
+    rgba(0, 0, 0, 0.22) 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 70%,
+    rgba(0, 0, 0, 0.82) 80%,
+    rgba(0, 0, 0, 0.22) 93%,
+    transparent 100%
+  );
+  filter:
+    saturate(0.95)
+    contrast(1.12)
+
+    drop-shadow(0 0 15px rgba(220,20,60,0.35))
+    drop-shadow(0 0 40px rgba(220,20,60,0.25))
+    drop-shadow(0 0 80px rgba(220,20,60,0.12))
+
+    drop-shadow(0 18px 30px rgba(0,0,0,0.72));
+}
+
+.hero-meta {
+  position: absolute;
+  z-index: 11;
+  right: clamp(1.5rem, 5vw, 6rem);
+  bottom: clamp(1.7rem, 4.2vh, 3.4rem);
+  left: clamp(1.5rem, 5vw, 6rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.hero-meta p {
+  width: min(31rem, 55vw);
+  margin: 0;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: clamp(0.68rem, 0.9vw, 0.82rem);
+  line-height: 1.8;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-scroll-cue {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.hero-scroll-cue i {
+  display: block;
+  width: 4rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(220, 20, 60, 0.25), #dc143c);
+  transform-origin: left;
+  animation: scroll-line 2.4s ease-in-out infinite;
+}
+
+@keyframes scroll-line {
+  0%, 100% { transform: scaleX(0.35); opacity: 0.45; }
+  50% { transform: scaleX(1); opacity: 1; }
+}
+
+
+/* ──────────────────────────────────────────────────────────
+   MOBILE RESPONSIVE
+   ────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .hero-editorial {
+    height: 100svh;
+    min-height: 100svh;
+  }
+
+  .hero-kicker {
+    top: 14%;
+  }
+
+  .hero-kicker span:last-child {
+    display: none;
+  }
+
+  .editorial-title {
+    margin-top: 0;
+    font-size: clamp(5.2rem, 29vw, 9rem);
+    line-height: 0.74;
+  }
+
+  .editorial-word-parth {
+    transform: translateX(-4vw);
+  }
+
+  .editorial-word-bansal {
+    transform: translateX(8vw);
+  }
+
+  .hero-portrait-mask {
+    inset: 8% -20% -2% -18%;
+    -webkit-mask-image: radial-gradient(ellipse 50% 70% at 55% 46%, #000 0 55%, rgba(0, 0, 0, 0.62) 78%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 70% at 55% 46%, #000 0 55%, rgba(0, 0, 0, 0.62) 78%, transparent 100%);
+  }
+
+  .hero-portrait-image {
+    width: min(42rem, 110vw);
+  }
+
+
+
+  .hero-meta p {
+    width: 76vw;
+    font-size: 0.6rem;
+    line-height: 1.65;
+  }
+
+  .hero-scroll-cue {
+    display: none;
+  }
+
+  /* On mobile, show a simple dark BG instead of Spline */
+  .spline-bg-fixed {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-particles span,
+  .hero-scroll-cue i,
+  .spline-bg-loader span {
+    animation: none;
+  }
+}
