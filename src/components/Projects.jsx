@@ -79,6 +79,8 @@ const ProjectCard = React.forwardRef(({ project, onSelect }, ref) => {
           <img
             src={project.image}
             alt={project.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500 ease-out"
           />
           <div className="absolute top-4 right-4 z-20">

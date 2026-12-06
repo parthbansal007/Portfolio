@@ -28,9 +28,10 @@ const EditorialTitle = ({ className = '', ariaHidden = false }) => (
   </div>
 );
 
-const Hero = () => {
+const Hero = ({ isReady = true }) => {
   const containerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+  const revealImmediately = shouldReduceMotion || import.meta.env.MODE === 'test';
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const smoothX = useSpring(pointerX, { stiffness: 55, damping: 24 });
@@ -84,10 +85,18 @@ const Hero = () => {
       <motion.div
         className="hero-ambient-glow"
         style={{ left: glowX, top: glowY }}
+        initial={revealImmediately ? false : { opacity: 0, scale: 0.9 }}
+        animate={isReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         aria-hidden="true"
       />
 
-      <div className="hero-kicker">
+      <motion.div
+        className="hero-kicker"
+        initial={revealImmediately ? false : { opacity: 0, y: -12 }}
+        animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+        transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+      >
         <span>
           <TypeAnimation
             sequence={[
@@ -105,9 +114,15 @@ const Hero = () => {
           />
         </span>
         <span>Chandigarh | Chennai, India</span>
-      </div>
+      </motion.div>
 
-      <motion.div className="hero-type-behind" style={{ y: titleBackY }}>
+      <motion.div
+        className="hero-type-behind"
+        style={{ y: titleBackY }}
+        initial={revealImmediately ? false : { opacity: 0, y: 26, scale: 0.98 }}
+        animate={isReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 26, scale: 0.98 }}
+        transition={{ duration: 0.8, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+      >
         <h1 className="sr-only">Parth Bansal — software engineer and creative developer</h1>
         <EditorialTitle ariaHidden />
       </motion.div>
@@ -115,6 +130,9 @@ const Hero = () => {
       <motion.div
         className="hero-portrait-stage"
         style={{ x: portraitX, y: portraitY }}
+        initial={revealImmediately ? false : { opacity: 0, y: 24, scale: 0.985 }}
+        animate={isReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 24, scale: 0.985 }}
+        transition={{ duration: 0.85, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
       >
         <motion.div className="hero-portrait-scroll" style={{ y: portraitScroll }}>
           <div className="hero-portrait-aura" aria-hidden="true" />
@@ -123,15 +141,18 @@ const Hero = () => {
               src="/portrait-cutout.png"
               alt="Parth Bansal"
               className="hero-portrait-image"
-              fetchPriority="high"
+              decoding="async"
             />
           </div>
         </motion.div>
       </motion.div>
 
-
-
-      <div className="hero-meta">
+      <motion.div
+        className="hero-meta"
+        initial={revealImmediately ? false : { opacity: 0, y: 14 }}
+        animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+        transition={{ duration: 0.65, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      >
         <p>
           Engineering digital experiences with editorial restraint,
           cinematic depth, and a little controlled chaos.
@@ -140,7 +161,7 @@ const Hero = () => {
           <span>Explore</span>
           <i />
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 };

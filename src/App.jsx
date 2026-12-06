@@ -1,5 +1,6 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import CustomCursor from './components/CustomCursor';
+import PageLoader from './components/PageLoader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -14,6 +15,12 @@ const SplineBackground = React.lazy(() => import('./components/SplineExperience'
 
 function App() {
   const [isMobile, setIsMobile] = useState(false);
+  const [isLandingLoading, setIsLandingLoading] = useState(true);
+  const [shouldLoadSpline, setShouldLoadSpline] = useState(false);
+
+  const handleLoaderComplete = useCallback(() => {
+    setIsLandingLoading(false);
+  }, []);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -24,12 +31,47 @@ function App() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // Defer heavy Spline 3D runtime until landing animation settles or user scrolls
+  useEffect(() => {
+    if (isMobile || isLandingLoading || shouldLoadSpline) return undefined;
+
+    const enableSpline = () => setShouldLoadSpline(true);
+
+    const onScroll = () => {
+      if (window.scrollY > 40) {
+        enableSpline();
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    let idleId;
+    let timeoutId;
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(enableSpline, { timeout: 1400 });
+    } else {
+      timeoutId = window.setTimeout(enableSpline, 900);
+    }
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== undefined) {
+        window.clearTimeout(timeoutId);
+      }
+    };
+  }, [isMobile, isLandingLoading, shouldLoadSpline]);
+
   return (
     <div className="min-h-screen bg-background text-text font-sans selection:bg-accent selection:text-white relative transition-colors duration-300">
+      <PageLoader isVisible={isLandingLoading} onComplete={handleLoaderComplete} />
+
       {/* Global Flares - sits above Spline but below content */}
       <div className="global-flares" aria-hidden="true" />
-      {/* Fixed 3D Spline background — covers entire site */}
-      {!isMobile && (
+      {/* Fixed 3D Spline background — deferred past initial Hero paint */}
+      {!isMobile && shouldLoadSpline && (
         <Suspense fallback={null}>
           <SplineBackground />
         </Suspense>
@@ -41,7 +83,7 @@ function App() {
       <Navbar />
       
       <main className="relative z-10">
-        <Hero />
+        <Hero isReady={!isLandingLoading} />
         
         {/* Blur transition over the seam between Hero and About */}
         <div 
