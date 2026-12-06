@@ -17,7 +17,7 @@ function App() {
 
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.matchMedia("(max-width: 768px)").matches);
+      setIsMobile(window.matchMedia('(max-width: 768px)').matches);
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
@@ -25,7 +25,7 @@ function App() {
   }, []);
 
   return (
-    <div className="min-h-screen text-white font-sans selection:bg-accent selection:text-white relative">
+    <div className="min-h-screen bg-background text-text font-sans selection:bg-accent selection:text-white relative transition-colors duration-300">
       {/* Global Flares - sits above Spline but below content */}
       <div className="global-flares" aria-hidden="true" />
       {/* Fixed 3D Spline background — covers entire site */}

@@ -1,10 +1,12 @@
 import { useRef, useEffect } from 'react';
+import { TypeAnimation } from 'react-type-animation';
 import {
   motion,
   useMotionValue,
   useScroll,
   useSpring,
   useTransform,
+  useReducedMotion,
 } from 'framer-motion';
 
 const particles = Array.from({ length: 28 }, (_, index) => ({
@@ -28,6 +30,7 @@ const EditorialTitle = ({ className = '', ariaHidden = false }) => (
 
 const Hero = () => {
   const containerRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const smoothX = useSpring(pointerX, { stiffness: 55, damping: 24 });
@@ -38,11 +41,10 @@ const Hero = () => {
     offset: ['start start', 'end start'],
   });
 
-  const portraitX = useTransform(smoothX, [-1, 1], [-8, 8]);
-  const portraitY = useTransform(smoothY, [-1, 1], [-5, 5]);
-  const portraitScroll = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
-  const titleBackY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
-  const titleFrontY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+  const portraitX = useTransform(smoothX, [-1, 1], shouldReduceMotion ? [0, 0] : [-8, 8]);
+  const portraitY = useTransform(smoothY, [-1, 1], shouldReduceMotion ? [0, 0] : [-5, 5]);
+  const portraitScroll = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? ['0%', '0%'] : ['0%', '8%']);
+  const titleBackY = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? ['0%', '0%'] : ['0%', '12%']);
   const glowX = useTransform(smoothX, [-1, 1], ['39%', '55%']);
   const glowY = useTransform(smoothY, [-1, 1], ['34%', '46%']);
 
@@ -86,8 +88,23 @@ const Hero = () => {
       />
 
       <div className="hero-kicker">
-        <span>Software engineer</span>
-        <span>Creative developer</span>
+        <span>
+          <TypeAnimation
+            sequence={[
+              'Software engineer',
+              3000,
+              'Full-stack developer',
+              3000,
+              'Creative developer',
+              3000,
+            ]}
+            wrapper="span"
+            speed={40}
+            repeat={Infinity}
+            className="inline-block"
+          />
+        </span>
+        <span>Chandigarh | Chennai, India</span>
       </div>
 
       <motion.div className="hero-type-behind" style={{ y: titleBackY }}>

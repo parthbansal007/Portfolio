@@ -35,12 +35,13 @@ describe('Portfolio App Comprehensive Tests', () => {
     expect(container.firstChild).toHaveClass('min-h-screen');
   });
 
-  it('renders the Navbar with key navigation links', () => {
+  it('renders the Navbar with key navigation links and without a theme toggle switch', () => {
     render(<App />);
     expect(screen.getByRole('navigation')).toBeInTheDocument();
     expect(screen.getAllByText(/Home/i)[0]).toBeInTheDocument();
     expect(screen.getAllByText(/About/i)[0]).toBeInTheDocument();
     expect(screen.getAllByText(/Projects/i)[0]).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Switch to (light|dark) mode/i })).not.toBeInTheDocument();
   });
 
   it('renders all major sections of the portfolio', () => {
@@ -54,9 +55,17 @@ describe('Portfolio App Comprehensive Tests', () => {
     
     // Test for Skills section
     expect(screen.getAllByText('Skills')[0]).toBeInTheDocument();
+    expect(screen.getByText('Core CS Fundamentals')).toBeInTheDocument();
+    expect(screen.getByText('Soft Skills')).toBeInTheDocument();
     
     // Test for Projects section
     expect(screen.getAllByText(/Featured/i)[0]).toBeInTheDocument();
+    expect(screen.getByText(/PricePilot AI/i)).toBeInTheDocument();
+
+    // Test for Education & Hackathons/Certifications section
+    expect(screen.getByText('Hackathons & Certifications')).toBeInTheDocument();
+    expect(screen.getByText(/Google Cloud Certified Associate Data Practitioner/i)).toBeInTheDocument();
+    expect(screen.getByText(/Solution Challenge 2026/i)).toBeInTheDocument();
     
     // Test for Contact section (Text is broken across span, so we look for part of it)
     expect(screen.getByText(/Let's Connect/i)).toBeInTheDocument();
@@ -97,8 +106,8 @@ describe('Portfolio App Comprehensive Tests', () => {
   it('tests interaction: submitting the contact form', async () => {
     render(<App />);
     
-    const nameInput = screen.getByPlaceholderText(/John Doe/i);
-    const emailInput = screen.getByPlaceholderText(/john@example.com/i);
+    const nameInput = screen.getByPlaceholderText(/Peter Parker|John Doe/i);
+    const emailInput = screen.getByPlaceholderText(/peter123@example\.com|john@example\.com/i);
     const messageInput = screen.getByPlaceholderText(/Hello Parth/i);
     const submitBtn = screen.getByRole('button', { name: /Send Message/i });
 

@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -11,8 +12,14 @@ export default {
         surface: 'rgb(var(--color-surface-rgb) / <alpha-value>)',
         primary: 'rgb(var(--color-primary-rgb) / <alpha-value>)',
         accent: 'rgb(var(--color-accent-rgb) / <alpha-value>)',
+        text: 'rgb(var(--color-text-rgb) / <alpha-value>)',
+        muted: 'rgb(var(--color-muted-rgb) / <alpha-value>)',
+        border: 'rgb(var(--color-border-rgb) / <alpha-value>)',
         white: 'rgb(var(--color-white-rgb) / <alpha-value>)',
         black: 'rgb(var(--color-black-rgb) / <alpha-value>)',
+      },
+      transitionTimingFunction: {
+        smooth: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],

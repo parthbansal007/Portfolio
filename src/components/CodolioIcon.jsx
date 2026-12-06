@@ -1,5 +1,3 @@
-import React from 'react';
-
 const CodolioIcon = ({ size = 20, className = "" }) => (
   <svg 
     width={size} 
